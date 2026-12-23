@@ -48,7 +48,8 @@ def funnel_table(data: list[dict]) -> str:
     )
 
 
-def render(con) -> str:
+def render(con, synthetic: bool = False) -> str:
+    note = "Synthetic data. " if synthetic else ""
     source = [
         [r["lead_source"], r["won"], r["closed"], pct(r["win_rate"]), money(r["won_amount"])]
         for r in rows(con, "win_rate_by_source")
@@ -74,7 +75,7 @@ def render(con) -> str:
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Sales funnel report</title><style>{CSS}</style>
 <h1>Sales funnel report</h1>
-<p>Synthetic data. Conversion uses closed deals only.</p>
+<p>{note}Conversion uses closed deals only.</p>
 <h2>Conversion by stage</h2>{funnel_table(rows(con, "funnel"))}
 <h2>Win rate by lead source</h2>
 {table(["Source", "Won", "Closed", "Win rate", "Won amount"], source)}

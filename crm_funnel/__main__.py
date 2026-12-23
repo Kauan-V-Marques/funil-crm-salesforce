@@ -23,7 +23,8 @@ def main() -> None:
         source = Path("data")
         generate(source, today=args.today)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(render(build(source, args.today)), encoding="utf-8")
+    html = render(build(source, args.today), synthetic=args.input is None)
+    args.output.write_text(html, encoding="utf-8")
     print(f"Report written to {args.output}")
 
 

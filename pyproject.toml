@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crm-funnel"
+version = "0.1.0"
+description = "Sales funnel analytics on Salesforce-shaped data"
+requires-python = ">=3.11"
+dependencies = ["duckdb>=1.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.setuptools]
+packages = ["crm_funnel"]
+
+[tool.setuptools.package-data]
+crm_funnel = ["sql/*.sql"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

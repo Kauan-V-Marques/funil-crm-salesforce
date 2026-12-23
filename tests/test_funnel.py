@@ -81,6 +81,24 @@ def test_stalled_flags_only_the_old_deal(con):
     assert (deal["opp_id"], deal["days_in_stage"]) == ("O1", 171)
 
 
+def test_amount_change_does_not_restart_the_stage_clock(tmp_path):
+    history = HISTORY + "O1,Qualification,2026-06-20\n"
+    (deal,) = rows(build(export(tmp_path, history=history), TODAY), "stalled")
+    assert (deal["opp_id"], deal["days_in_stage"]) == ("O1", 171)
+
+
+def test_same_day_changes_follow_the_stage_order(tmp_path):
+    history = HISTORY.replace(
+        "O2,Prospecting,2026-06-25\nO2,Qualification,2026-06-28\n",
+        "O2,Qualification,2026-06-25\nO2,Prospecting,2026-06-25\n",
+    )
+    con = build(export(tmp_path, history=history), TODAY)
+    stays = con.execute(
+        "SELECT stage_name, left_on FROM stage_stay WHERE opp_id = 'O2' ORDER BY left_on"
+    ).fetchall()
+    assert stays == [("Prospecting", date(2026, 6, 25)), ("Qualification", None)]
+
+
 @pytest.mark.parametrize(
     ("old", "new", "message"),
     [

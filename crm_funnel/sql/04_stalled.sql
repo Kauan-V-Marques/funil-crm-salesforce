@@ -1,9 +1,20 @@
--- Open deals sitting in a stage for longer than 90% of the past stays in that stage.
+-- Salesforce also adds a history row when the amount or close date changes, so rows that
+-- repeat the previous stage are dropped: they must not restart the clock.
+-- Dates have no time, so changes made on the same day are ordered by stage position.
 CREATE OR REPLACE VIEW stage_stay AS
-SELECT OpportunityId AS opp_id, StageName AS stage_name, CreatedDate AS entered,
-       lead(CreatedDate) OVER (PARTITION BY OpportunityId ORDER BY CreatedDate) AS left_on
-FROM OpportunityHistory;
+WITH history AS (
+    SELECT h.OpportunityId AS opp_id, h.StageName AS stage_name, h.CreatedDate AS entered,
+           coalesce(s.position, 99) AS position,
+           lag(h.StageName) OVER (
+               PARTITION BY h.OpportunityId ORDER BY h.CreatedDate, coalesce(s.position, 99)
+           ) AS previous_stage
+    FROM OpportunityHistory h LEFT JOIN stage s ON s.stage_name = h.StageName
+)
+SELECT opp_id, stage_name, entered,
+       lead(entered) OVER (PARTITION BY opp_id ORDER BY entered, position) AS left_on
+FROM history WHERE stage_name IS DISTINCT FROM previous_stage;
 
+-- Open deals sitting in a stage for longer than 90% of the past stays in that stage.
 CREATE OR REPLACE VIEW stalled AS
 WITH usual AS (
     SELECT stage_name, quantile_cont(date_diff('day', entered, left_on), 0.9) AS p90_days

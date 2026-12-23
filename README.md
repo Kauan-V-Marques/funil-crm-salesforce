@@ -40,8 +40,8 @@ Stage probabilities are in `sql/01_stages.sql`.
 
 - **History, not the current stage.** A lost deal's current stage is just "Closed Lost". The history
   table shows how far it got, which is what the funnel needs.
-- **Bad exports stop the run.** Duplicate ids, orphan records, unknown stages, negative amounts and
-  impossible dates raise an error instead of quietly skewing the numbers.
+- **Bad exports stop the run.** Duplicate ids, orphan records, unknown stages (current or in the
+  history), negative amounts and impossible dates raise an error instead of quietly skewing the numbers.
 - **SQL in `.sql` files**, one per topic, so the rules can be read without going through Python.
 
 ## Tests

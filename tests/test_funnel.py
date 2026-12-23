@@ -116,6 +116,26 @@ def test_bad_exports_are_rejected(tmp_path, old, new, message):
         build(export(tmp_path, OPPORTUNITY.replace(old, new, 1)), TODAY)
 
 
+@pytest.mark.parametrize(
+    ("line", "message"),
+    [
+        ("O9,Prospecting,2026-01-01\n", "history without opportunity: 1"),
+        (",Prospecting,2026-01-01\n", "history without opportunity: 1"),
+        ("O1,Discovery,2026-02-01\n", "unknown stage in history: 1"),
+    ],
+)
+def test_bad_history_is_rejected(tmp_path, line, message):
+    with pytest.raises(DataError, match=message):
+        build(export(tmp_path, history=HISTORY + line), TODAY)
+
+
+def test_duplicate_account_is_rejected(tmp_path):
+    export(tmp_path)
+    (tmp_path / "Account.csv").write_text(ACCOUNT + "A1,Acme again,Retail\n")
+    with pytest.raises(DataError, match="duplicate account Id: 1"):
+        build(tmp_path, TODAY)
+
+
 def test_report_escapes_names(con):
     html = render(con)
     assert "Acme &lt;b&gt;" in html and "Acme <b>" not in html

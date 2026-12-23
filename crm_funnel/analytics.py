@@ -36,6 +36,11 @@ CHECKS = {
     "missing or negative amount": "SELECT Id FROM Opportunity WHERE Amount IS NULL OR Amount < 0",
     "opportunity without history": """SELECT Id FROM Opportunity
         WHERE Id NOT IN (SELECT OpportunityId FROM OpportunityHistory)""",
+    "duplicate account Id": "SELECT Id FROM Account GROUP BY 1 HAVING count(*) > 1",
+    "history without opportunity": """SELECT h.OpportunityId FROM OpportunityHistory h
+        LEFT JOIN Opportunity o ON o.Id = h.OpportunityId WHERE o.Id IS NULL""",
+    "unknown stage in history": """SELECT OpportunityId FROM OpportunityHistory
+        WHERE StageName NOT IN (SELECT stage_name FROM stage) OR StageName IS NULL""",
     "won or lost before it was created": """SELECT Id FROM Opportunity
         WHERE StageName LIKE 'Closed%' AND CloseDate < CreatedDate""",
 }
